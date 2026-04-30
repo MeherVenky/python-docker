@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ bus.name }} - Bus Booking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .booking-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .seats-section, .passenger-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .seat {
+            background: #e0e0e0;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .seat.available {
+            background: #28a745;
+            color: white;
+        }
+
+        .seat.available:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+
+        .seat.selected {
+            background: #007bff;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .seat.unavailable {
+            background: #dc3545;
+            color: white;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .seat-label {
+            font-size: 12px;
+            position: absolute;
+            top: -8px;
+            left: 5px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .booking-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .book-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .booking-main {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ bus.name }}</h1>
+        <p>{{ bus.from_city }} → {{ bus.to_city }} | {{ bus.departure_time }} - {{ bus.arrival_time }}</p>
+    </div>
+
+    <div class="container">
+        <form action="/booking" method="POST" id="bookingForm">
+            <div class="booking-main">
+                <div class="seats-section">
+                    <h3>Select Your Seats</h3>
+                    <div class="seat-grid">
+                        {% for seat in seats %}
+                        <div class="seat {% if seat.is_available %}available{% else %}unavailable{% endif %}" 
+                             data-seat="{{ seat.number }}">
+                            <span class="seat-label">{{ seat.position }}</span>
+                            {{ seat.number }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="booking-summary">
+                        <p><strong>Selected Seats:</strong> <span id="selectedSeats">None</span></p>
+                        <p><strong>Seat Price:</strong> ${{ "%.2f"|format(bus.price) }} per seat</p>
+                    </div>
+                </div>
+
+                <div class="passenger-section">
+                    <h3>Passenger Details</h3>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="passenger_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="passenger_email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" name="passenger_phone" required>
+                    </div>
+                    
+                    <input type="hidden" name="bus_id" value="{{ bus.id }}">
+                    <input type="hidden" name="bus_name" value="{{ bus.name }}">
+                    <input type="hidden" name="from_city" value="{{ bus.from_city }}">
+                    <input type="hidden" name="to_city" value="{{ bus.to_city }}">
+                    <input type="hidden" name="departure_time" value="{{ bus.departure_time }}">
+                    <input type="hidden" name="total_amount" id="totalAmount">
+                    <input type="hidden" name="selected_seats" id="selectedSeatsInput">
+                    
+                    <div class="booking-summary">
+                        <h4>Booking Summary</h4>
+                        <p>Number of Seats: <span id="seatCount">0</span></p>
+                        <p>Total Amount: $<span id="totalAmountDisplay">0.00</span></p>
+                    </div>
+                    
+                    <button type="submit" class="book-btn">Confirm Booking</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let selectedSeats = [];
+        const pricePerSeat = {{ bus.price }};
+
+        document.querySelectorAll('.seat.available').forEach(seat => {
+            seat.addEventListener('click', function() {
+                const seatNum = this.getAttribute('data-seat');
+                
+                if (this.classList.contains('selected')) {
+                    this.classList.remove('selected');
+                    selectedSeats = selectedSeats.filter(s => s !== seatNum);
+                } else {
+                    this.classList.add('selected');
+                    selectedSeats.push(seatNum);
+                }
+                
+                updateBookingSummary();
+            });
+        });
+
+        function updateBookingSummary() {
+            const count = selectedSeats.length;
+            const total = count * pricePerSeat;
+            
+            document.getElementById('selectedSeats').textContent = selectedSeats.length ? selectedSeats.join(', ') : 'None';
+            document.getElementById('seatCount').textContent = count;
+            document.getElementById('totalAmountDisplay').textContent = total.toFixed(2);
+            document.getElementById('totalAmount').value = total.toFixed(2);
+            document.getElementById('selectedSeatsInput').value = selectedSeats.join(',');
+        }
+    </script>
+</body>
+</html>

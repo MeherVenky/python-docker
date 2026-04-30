@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Confirmed - BusEasy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .confirmation-card {
+            background: white;
+            max-width: 600px;
+            margin: 20px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 80px;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .booking-id {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 18px;
+        }
+
+        .details {
+            text-align: left;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .button-group {
+            margin-top: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 5px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="confirmation-card">
+        <div class="success-icon">✓</div>
+        <h1>Booking Confirmed!</h1>
+        <p>Your bus tickets have been booked successfully</p>
+        
+        <div class="booking-id">
+            Booking ID: {{ booking.booking_id }}
+        </div>
+
+        <div class="details">
+            <div class="detail-row">
+                <span>Bus Name:</span>
+                <strong>{{ booking.bus_name }}</strong>
+            </div>
+            <div class="detail-row">
+                <span>Route:</span>
+                <strong>{{ booking.from_city }} → {{ booking.to_city }}</strong>
+            </div>
+            <div class="detail-row">
+                <span>Travel Date:</span>
+                <strong>{{ booking.travel_date }}</strong>
+            </div>
+            <div class="detail-row">
+                <span>Departure:</span>
+                <strong>{{ booking.departure_time }}</strong>
+            </div>
+            <div class="detail-row">
+                <span>Selected Seats:</span>
+                <strong>{{ booking.selected_seats|join(', ') }}</strong>
+            </div>
+            <div class="detail-row">
+                <span>Passenger Name:</span>
+                <strong>{{ booking.passenger_name }}</strong>
+            </div>
+            <div class="detail-row">
+                <span>Total Amount:</span>
+                <strong>${{ "%.2f"|format(booking.total_amount) }}</strong>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="/" class="btn btn-primary">Book Another Ticket</a>
+            <a href="/my-bookings" class="btn btn-secondary">View My Bookings</a>
+        </div>
+    </div>
+</body>
+</html>
